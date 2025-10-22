@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Efecto Lluvia de Matrix</title>
+    <style>
+        /* Estilos CSS para cubrir toda la pantalla y fondo negro */
+        * {
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: black;
+            overflow: hidden; /* Oculta barras de desplazamiento */
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="matrixCanvas"></canvas>
+    
+    <script>
+        // Obtener el elemento canvas y su contexto de dibujo
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Establecer el tamaño del canvas al tamaño de la ventana
+        canvas.height = window.innerHeight;
+        canvas.width = window.innerWidth;
+
+        // Conjunto de caracteres (similar al Katakana y números de la película)
+        const characters = 'アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const charArray = characters.split('');
+
+        const fontSize = 15;
+        const columns = canvas.width / fontSize; // Calcular el número de columnas
+
+        // Array para la posición Y de cada columna de "gota"
+        const drops = [];
+        for (let i = 0; i < columns; i++) {
+            drops[i] = 1; // La posición inicial en Y (fila)
+        }
+
+        // Función principal de dibujo y animación
+        function draw() {
+            // Fondo semitransparente negro para crear el efecto de "rastro"
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Estilo del texto
+            ctx.fillStyle = '#0F0'; // Verde brillante
+            ctx.font = fontSize + 'px monospace'; // Fuente monoespaciada
+
+            // Dibujar los caracteres
+            for (let i = 0; i < drops.length; i++) {
+                // Seleccionar un caracter aleatorio
+                const text = charArray[Math.floor(Math.random() * charArray.length)];
+
+                // Posición X: i * fontSize, Posición Y: drops[i] * fontSize
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                // Mover la "gota" hacia abajo
+                drops[i]++;
+
+                // Si la "gota" sale por debajo, reubicarla en la parte superior
+                // Se añade un factor de aleatoriedad (ej. 0.975) para que no todas empiecen a la vez
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+            }
+        }
+
+        // Llamar a la función draw repetidamente para la animación
+        // Se usa setInterval, pero requestAnimationFrame es más eficiente para animaciones
+        setInterval(draw, 40); // 33 ms es aproximadamente 30 frames por segundo (FPS)
+
+        // Hacer que el canvas sea responsivo al redimensionar la ventana
+        window.addEventListener('resize', () => {
+            canvas.height = window.innerHeight;
+            canvas.width = window.innerWidth;
+            // Recalcular el número de columnas y reiniciar las gotas
+            const newColumns = canvas.width / fontSize;
+            drops.length = 0; // Vaciar el array
+            for (let i = 0; i < newColumns; i++) {
+                drops[i] = 1; 
+            }
+        });
+    </script>
+</body>
+</html>
